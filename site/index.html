@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三晋七味 · 中餐入遗山西七项非遗饮食纪行</title>
+  <meta name="description" content="2026年12月1日“中餐”正式列入联合国教科文组织人类非物质文化遗产代表作名录，探索山西入选的七项国家级非遗饮食技艺。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+</head>
+<body>
+  <!-- 首屏典藏入场幕布（加载完成后平滑揭幕并触发封面入场电影编排；?screenshot=1 瞬间跳过） -->
+  <div id="stage-loader" class="stage-loader" aria-live="polite">
+    <div class="loader-inner">
+      <div class="loader-seal" aria-hidden="true"><span>晋</span></div>
+      <p class="loader-title">三晋七味</p>
+      <div class="loader-rule" aria-hidden="true"></div>
+      <p class="loader-sub">正在展卷 · 35mm 非遗饮食纪行</p>
+    </div>
+  </div>
+
+  <!-- 顶角液态磨砂极简导航（封面 p=0 严格隐藏且 inert，滚出开篇后平滑浮现） -->
+  <header id="corner-header" class="corner-header" inert>
+    <button type="button" id="brand-home-btn" class="brand-wordmark" aria-label="返回开篇封面">
+      <span class="brand-seal" aria-hidden="true">晋</span>
+      <span class="brand-meta-col">
+        <span class="brand-text">三晋七味</span>
+        <span id="header-time-tag" class="header-time-tag">破晓 · 三晋门庭</span>
+      </span>
+    </button>
+
+    <div class="corner-actions">
+      <button type="button" id="open-atlas-btn" class="corner-btn corner-btn-primary magnetic-btn">
+        <span class="corner-btn-dot" aria-hidden="true"></span>
+        <span>世遗图鉴</span>
+        <span id="header-stamp-count" class="stamp-pill" aria-label="已点亮印章数">0/7</span>
+      </button>
+      <button type="button" id="open-official-btn" class="corner-btn corner-btn-ghost magnetic-btn">
+        <span>官方专题</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 右侧极简「卷轴金线刻度尺」（21st.dev Meniscus 灵感，封面隐藏，正片显示并支持直达各幕） -->
+  <nav id="scroll-rail" class="scroll-rail" aria-label="卷轴章节进度导航" inert>
+    <div class="rail-track" aria-hidden="true">
+      <div id="rail-progress-fill" class="rail-progress-fill"></div>
+    </div>
+    <ul id="rail-nodes" class="rail-nodes"></ul>
+  </nav>
+
+  <!-- 固定全屏 2.5D 视差舞台 -->
+  <main id="parallax-stage" class="parallax-stage" aria-label="三晋七味滚动视差叙事舞台">
+    <div id="stage-frame" class="stage-frame">
+      <!-- s0..s7 图层由 app.js 挂载，共享同一 16:9 过扫描坐标系 -->
+      <div id="layers-root" class="layers-root"></div>
+    </div>
+
+    <!-- s8 卷尾大轴终章收尾舞台（随 s7 雕花木窗合拢后铺开水墨宣纸光晕与七印落章） -->
+    <section id="outro-stage" class="outro-stage" aria-label="三晋七味合卷终章" aria-hidden="true">
+      <div class="outro-ink-aura" aria-hidden="true"></div>
+      <div class="outro-grain" aria-hidden="true"></div>
+      <div class="outro-frame-lines" aria-hidden="true"></div>
+
+      <div class="outro-content">
+        <p class="outro-monument-tag">2026年12月1日 · UNESCO 人类非物质文化遗产代表作名录 · 编号 02444</p>
+        <h2 class="outro-title">烟火人间 · 七味长存</h2>
+        <p class="outro-subtitle">全国 82 项中餐申遗配套子项 · 山西 7 项传世手艺至此合卷</p>
+
+        <!-- 七枚朱印随滚轮收官依次轻顿落章 -->
+        <div id="outro-seals-row" class="outro-seals-row" aria-label="山西七项世遗篆刻朱印"></div>
+
+        <p class="outro-summary">
+          从晨光沸锅里飞出的一刀面叶，到华灯深处凝着琥珀肉冻的百年老卤。表里山河之间，三晋人把麦香、豆香、胡麻与老汤，熬成了被世界看见的东方日常。
+        </p>
+
+        <div class="outro-actions">
+          <button type="button" class="stage-cta stage-cta-primary magnetic-btn" data-open-atlas="poster">
+            <span class="copy-seal-chip">帖</span>
+            <span>生成高清通关食帖</span>
+          </button>
+          <button type="button" class="stage-cta stage-cta-outline magnetic-btn" data-open-atlas="map-list">
+            <span>三晋风味版图</span>
+          </button>
+          <button type="button" class="stage-cta stage-cta-outline magnetic-btn" data-open-atlas="official">
+            <span>官方专题 · 山西篇</span>
+          </button>
+          <button type="button" class="stage-cta stage-cta-subtle magnetic-btn" data-jump-scene="0">
+            <span>重返破晓门庭</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 浏览器拦截无手势自动播放时的清晰东方轻触启乐胶囊（轻点页面任意处瞬间消散并满音量出声） -->
+    <div id="audio-unlock-hint" class="audio-unlock-hint" aria-live="polite">
+      <span class="unlock-pulse-dot" aria-hidden="true"></span>
+      <span>轻点页面任意处 · 开启三晋古乐</span>
+    </div>
+
+    <!-- 主舞台文字叠加层（独立于过扫描图片容器，每幕文案拆拍依次缓入/倒序退场） -->
+    <div id="copy-root" class="copy-root"></div>
+  </main>
+
+  <!-- 滚动驱动轨道（纯高度占位，1180vh 容纳 9 幕舒展 5 拍错峰与物理无缝转场） -->
+  <div id="scroll-track" class="scroll-track" aria-hidden="true"></div>
+
+  <!-- 原生 <dialog> 1：《三晋非遗食志》双栏古籍展卷抽屉（纯净 35mm 摄影画幅 + 策展志书 + 亲手盖印） -->
+  <dialog id="dossier-dialog" class="heritage-dialog dossier-dialog" aria-labelledby="dossier-title">
+    <div class="dossier-layout">
+      <!-- 左栏：纯净 35mm 摄影画幅 + 风味品鉴坐标（已移除放大镜，保留克制安静的摄影质感） -->
+      <aside class="dossier-visual-col">
+        <div class="dossier-photo-stage">
+          <img id="dossier-photo-scene" class="dossier-photo-scene" alt="" />
+          <img id="dossier-photo-mid" class="dossier-photo-mid" alt="" aria-hidden="true" />
+          <div class="dossier-photo-vignette" aria-hidden="true"></div>
+          <div class="dossier-visual-caption">
+            <span id="dossier-time-pill" class="dossier-time-pill"></span>
+            <span id="dossier-craft-pill" class="dossier-craft-pill"></span>
+          </div>
+        </div>
+
+        <div id="dossier-tasting-grid" class="dossier-tasting-grid" aria-label="风味品鉴笔记"></div>
+      </aside>
+
+      <!-- 右栏：宣纸策展正文（折角工艺签 + Blur Highlight 金句扫光 + 工序时间轴 + 古籍翻页） -->
+      <div class="dossier-editorial-col">
+        <div class="dossier-top-bar">
+          <div class="dossier-meta-tags">
+            <span id="dossier-region" class="dialog-meta-chip"></span>
+            <span id="dossier-batch" class="dialog-meta-chip"></span>
+          </div>
+          <button type="button" class="dialog-close" data-close-dialog aria-label="关闭食志档案">关闭</button>
+        </div>
+
+        <div id="dossier-scroll-body" class="dossier-scroll-body">
+          <div class="dossier-title-block folded-card">
+            <div class="folded-corner" aria-hidden="true"></div>
+            <div id="dossier-stamp-svg" class="dossier-stamp" aria-hidden="true"></div>
+            <div class="dossier-title-text">
+              <h2 id="dossier-title" class="dialog-title"></h2>
+              <p id="dossier-era" class="dossier-era"></p>
+            </div>
+          </div>
+
+          <blockquote id="dossier-quote" class="dossier-quote"></blockquote>
+
+          <section class="dossier-section">
+            <h3 class="section-label">风土与渊源</h3>
+            <p id="dossier-story" class="dossier-story-text"></p>
+          </section>
+
+          <section class="dossier-section">
+            <h3 class="section-label">核心非遗工序</h3>
+            <ol id="dossier-steps" class="dossier-steps"></ol>
+          </section>
+
+          <section class="dossier-section dossier-eating-card">
+            <h3 class="section-label">老山西吃法指南</h3>
+            <p id="dossier-eating-guide"></p>
+          </section>
+        </div>
+
+        <div class="dossier-footer">
+          <button type="button" id="dossier-prev-btn" class="action-btn action-btn-secondary">上一味</button>
+          <button type="button" id="dossier-hold-stamp-btn" class="action-btn dossier-stamp-action">
+            <span id="dossier-stamp-action-text">长按盖下朱印</span>
+          </button>
+          <button type="button" id="dossier-open-atlas-btn" class="action-btn action-btn-ghost">三晋版图</button>
+          <button type="button" id="dossier-next-btn" class="action-btn action-btn-primary">下一味</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 原生 <dialog> 2：《三晋版图 · 官方专题 · 通关食帖》博物馆策展中心 -->
+  <dialog id="atlas-dialog" class="heritage-dialog atlas-dialog" aria-labelledby="atlas-title">
+    <div class="atlas-shell">
+      <div class="atlas-top-bar">
+        <div class="atlas-brand-group">
+          <span class="atlas-brand-seal" aria-hidden="true">晋</span>
+          <div>
+            <h2 id="atlas-title" class="dialog-title">中餐入遗 · 山西七味策展图鉴</h2>
+            <p class="atlas-lead">2026年12月1日厦门第21届常会 · 全国 82 项中餐申遗子项中山西入选 7 项国家级非遗</p>
+          </div>
+        </div>
+        <button type="button" class="dialog-close" data-close-dialog aria-label="关闭策展图鉴">关闭</button>
+      </div>
+
+      <!-- 精致胶囊分段 Tab（新增 3D 烫金非遗收藏卡墙） -->
+      <div class="atlas-tabs" role="tablist" aria-label="图鉴栏目">
+        <button type="button" class="atlas-tab is-active" role="tab" aria-selected="true" data-tab="map-list">
+          <span>三晋风味版图</span>
+        </button>
+        <button type="button" class="atlas-tab" role="tab" aria-selected="false" data-tab="cards">
+          <span>3D 烫金收藏卡</span>
+        </button>
+        <button type="button" class="atlas-tab" role="tab" aria-selected="false" data-tab="official">
+          <span>官方专题 · 山西篇</span>
+        </button>
+        <button type="button" class="atlas-tab" role="tab" aria-selected="false" data-tab="poster">
+          <span>七味集章与食帖</span>
+        </button>
+      </div>
+
+      <!-- 面板 A：表里山河高精地理沙盘 + 实时 35mm 预览窗 + Arc List 交互名录 -->
+      <div id="tab-map-list" class="atlas-panel is-active" role="tabpanel">
+        <div class="atlas-grid">
+          <div class="map-stage-col">
+            <div class="map-sandtable-card">
+              <div class="map-card-head">
+                <div>
+                  <h3>表里山河 · 三晋风味坐标</h3>
+                  <p>悬停坐标预览实景大片，点击直达该幕视差画卷</p>
+                </div>
+                <span class="map-compass" aria-hidden="true">北 ↑</span>
+              </div>
+
+              <div class="shanxi-map-wrap">
+                <svg id="shanxi-svg-map" viewBox="0 0 360 520" class="shanxi-map" role="img" aria-label="山西省七项世遗美食地理分布示意图">
+                  <defs>
+                    <linearGradient id="sxLandGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="rgba(216,176,120,0.16)" />
+                      <stop offset="100%" stop-color="rgba(165,78,44,0.08)" />
+                    </linearGradient>
+                    <linearGradient id="fenRiverGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="rgba(232,162,92,0.25)" />
+                      <stop offset="50%" stop-color="rgba(226,118,68,0.85)" />
+                      <stop offset="100%" stop-color="rgba(232,162,92,0.3)" />
+                    </linearGradient>
+                  </defs>
+                  <!-- 经纬微网格 -->
+                  <g class="map-grid-lines" opacity="0.16">
+                    <line x1="60" y1="0" x2="60" y2="520" />
+                    <line x1="180" y1="0" x2="180" y2="520" />
+                    <line x1="300" y1="0" x2="300" y2="520" />
+                    <line x1="0" y1="130" x2="360" y2="130" />
+                    <line x1="0" y1="260" x2="360" y2="260" />
+                    <line x1="0" y1="390" x2="360" y2="390" />
+                  </g>
+                  <!-- 山西省轮廓（外影 + 地形填充） -->
+                  <path class="shanxi-outline" fill="url(#sxLandGrad)" d="M214,24 L256,32 L288,58 L272,96 L284,132 L262,174 L274,218 L256,262 L262,314 L244,358 L234,404 L204,442 L166,464 L126,482 L88,468 L74,432 L98,396 L96,352 L114,306 L104,254 L120,204 L118,152 L144,104 L164,62 L188,36 Z" />
+                  <!-- 太行山脉与吕梁山脉写意山脊等高线 -->
+                  <path class="mountain-ridge" d="M250,115 Q242,175 248,235 T232,352" />
+                  <path class="mountain-ridge" d="M138,162 Q130,230 132,300 T112,388" />
+                  <text class="map-geo-watermark" x="256" y="196">太行</text>
+                  <text class="map-geo-watermark" x="112" y="248">吕梁</text>
+                  <!-- 汾河水脉流光线 -->
+                  <path class="shanxi-river" stroke="url(#fenRiverGrad)" d="M188,128 C196,174 208,214 204,258 C198,308 176,352 146,404 C132,428 112,448 96,456" />
+                  <!-- 城市间风味走廊虚线 -->
+                  <path class="flavor-corridor" d="M205,222 L226,268 L192,318 L132,418 M205,222 L176,268" />
+                  <g id="map-pins-layer"></g>
+                </svg>
+              </div>
+
+              <!-- 实时 35mm 摄影预览卡（悬停地图或右侧名录时联动切换） -->
+              <div id="atlas-live-preview" class="atlas-live-preview">
+                <div class="live-preview-thumb-wrap">
+                  <img id="atlas-preview-scene" class="live-preview-scene" alt="" />
+                  <img id="atlas-preview-mid" class="live-preview-mid" alt="" aria-hidden="true" />
+                </div>
+                <div class="live-preview-info">
+                  <span id="atlas-preview-region" class="live-preview-region">太原 · 遍及三晋</span>
+                  <h4 id="atlas-preview-title" class="live-preview-title">龙须拉面和刀削面制作技艺</h4>
+                  <p id="atlas-preview-quote" class="live-preview-quote">一刀柳叶舟，一抻千缕丝</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="items-column">
+            <div class="items-column-head">
+              <h3>山西七项国家级非遗名录</h3>
+              <span id="atlas-lit-counter" class="items-lit-counter">已点亮 0 / 7</span>
+            </div>
+            <div id="atlas-items-list" class="atlas-items-list arc-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 面板 D（新增）：3D 烫金非遗实体收藏卡墙（悬停 3D 倾斜视差 + 烫金反光 + 点击 180° 翻面） -->
+      <div id="tab-cards" class="atlas-panel" role="tabpanel" hidden>
+        <div class="cards-wall-head">
+          <div>
+            <span class="bento-eyebrow">三晋七味 · 典藏实物卡</span>
+            <h3>3D 烫金非遗收藏卡墙</h3>
+            <p>移动鼠标感受宣纸烫金光泽，点击任意卡片翻转查看传承密码与风味评分</p>
+          </div>
+          <span id="cards-lit-badge" class="items-lit-counter">已亲手落印 0 / 7</span>
+        </div>
+        <div id="collectible-cards-grid" class="collectible-cards-grid"></div>
+      </div>
+
+      <!-- 面板 B：2026 中餐申遗荣誉 Bento 策展展厅（21st.dev Bento + Spotlight 磨砂玻璃灵感） -->
+      <div id="tab-official" class="atlas-panel" role="tabpanel" hidden>
+        <div class="official-bento-banner">
+          <div class="bento-banner-copy">
+            <span class="bento-eyebrow">中餐申遗成功 · 山西权威官方通道</span>
+            <h3>世界非遗名录里的三晋烟火</h3>
+            <p>
+              2026年12月1日，我国单独申报的「中餐——中国人关于食物烹饪及享用的知识和实践」正式列入联合国教科文组织人类非物质文化遗产代表作名录。以下四大国际与国内官方入口均经直连核实，一键直达权威档案与山西文旅专题。
+            </p>
+          </div>
+          <div class="bento-metrics">
+            <div class="metric-tile">
+              <strong>02444</strong>
+              <span>UNESCO 正式编号</span>
+            </div>
+            <div class="metric-tile">
+              <strong>82 项</strong>
+              <span>全国配套非遗子项</span>
+            </div>
+            <div class="metric-tile is-accent">
+              <strong>7 项</strong>
+              <span>山西入选国家级非遗</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="official-links-grid" class="official-bento-grid"></div>
+      </div>
+
+      <!-- 面板 C：七味篆刻集章 + 博物馆藏书票级 Canvas 1080×1920 高清通关食帖 -->
+      <div id="tab-poster" class="atlas-panel" role="tabpanel" hidden>
+        <div class="poster-layout">
+          <div class="stamps-status-box">
+            <div class="stamps-head">
+              <span class="bento-eyebrow">三晋集印 · 专属纪念藏书票</span>
+              <h3>三晋风味篆刻集章</h3>
+              <p id="stamps-progress-copy" class="stamps-progress-copy"></p>
+            </div>
+            <div id="stamps-tray" class="stamps-tray"></div>
+            <div class="poster-actions">
+              <button type="button" id="unlock-all-stamps-btn" class="action-btn action-btn-secondary">一键点亮七味全印</button>
+              <button type="button" id="download-poster-btn" class="action-btn action-btn-primary">保存高清通关食帖 PNG</button>
+            </div>
+          </div>
+
+          <div class="poster-preview-wrap">
+            <div class="poster-frame-matte">
+              <canvas id="poster-canvas" width="1080" height="1920" class="poster-canvas" aria-label="山西七味通关食帖预览"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 原生 <dialog> 3：《入灶试艺》七幕专属手艺微交互 + 亲手长按盖朱印仪式 -->
+  <dialog id="craft-dialog" class="heritage-dialog craft-dialog" aria-labelledby="craft-modal-title">
+    <div class="craft-shell">
+      <div class="craft-top-bar">
+        <div>
+          <span id="craft-modal-sub" class="bento-eyebrow">入灶试艺</span>
+          <h2 id="craft-modal-title" class="dialog-title">飞刀削面</h2>
+        </div>
+        <button type="button" class="dialog-close" data-close-dialog aria-label="关闭入灶试艺">关闭</button>
+      </div>
+
+      <p id="craft-modal-hint" class="craft-modal-hint"></p>
+
+      <!-- 实时手艺互动区 -->
+      <div id="craft-play-stage" class="craft-play-stage"></div>
+
+      <!-- 手艺进度条 -->
+      <div class="craft-progress-row">
+        <div class="craft-progress-bar">
+          <div id="craft-progress-fill" class="craft-progress-fill"></div>
+        </div>
+        <span id="craft-progress-text" class="craft-progress-text">准备入灶</span>
+      </div>
+
+      <!-- 手艺完成后升起：亲手长按盖下朱砂印章仪式（方案 E） -->
+      <div id="craft-stamp-ceremony" class="craft-stamp-ceremony" hidden>
+        <p id="craft-done-msg" class="craft-done-msg"></p>
+        <div class="stamp-ceremony-row">
+          <button type="button" id="craft-hold-stamp-btn" class="hold-stamp-btn" aria-label="长按亲手盖下朱砂印">
+            <svg class="hold-ring-svg" viewBox="0 0 84 84" aria-hidden="true">
+              <circle class="hold-ring-track" cx="42" cy="42" r="36"></circle>
+              <circle id="craft-hold-ring" class="hold-ring-fill" cx="42" cy="42" r="36"></circle>
+            </svg>
+            <span class="hold-stamp-core">
+              <span id="craft-hold-glyph" class="hold-stamp-glyph">削</span>
+            </span>
+          </button>
+          <div class="stamp-ceremony-copy">
+            <strong id="craft-hold-label">长按 0.5 秒 · 亲手盖下朱印</strong>
+            <div class="stamp-ceremony-actions">
+              <button type="button" id="craft-go-dossier-btn" class="mini-btn mini-btn-accent">继续细读这门食志</button>
+              <button type="button" class="mini-btn" data-close-dialog>返回主舞台</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 全局背景纯音乐（由 audio.js?v=6 单一管线精准拉起，无 autoplay 竞态） -->
+  <audio id="site-bgm" src="assets/audio/bgm.mp3" loop preload="auto" playsinline></audio>
+
+  <script type="module" src="app.js?v=8"></script>
+</body>
+</html>
