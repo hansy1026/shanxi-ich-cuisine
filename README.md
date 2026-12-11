@@ -4,7 +4,7 @@
 
 ## 在线访问
 
-- **Cloudflare 线上地址**：`https://shanxi-ich-cuisine.726714075.workers.dev`
+- **Cloudflare Pages 线上地址（支持手机与电脑直连）**：`https://shanxi-ich-cuisine.pages.dev`
 - **GitHub 仓库**：`https://github.com/hansy1026/shanxi-ich-cuisine`
 
 ## 收录的山西七项国家级非遗饮食技艺
@@ -40,7 +40,7 @@ python scripts/dev_server.py --port 8124 --bind 127.0.0.1 --directory site
 ## 线上更新部署
 
 ```bash
-npx wrangler@4 deploy
+npx wrangler@4 pages deploy site --project-name shanxi-ich-cuisine --branch main
 ```
 
 ## 目录结构

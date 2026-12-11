@@ -21,7 +21,6 @@ export class ShanxiSoundscape {
     if (!this.disabled) {
       this._initBgm();
       this._bindUserGestureUnlock();
-      this._tryStartImmediate();
     } else {
       const existing = document.getElementById('site-bgm');
       if (existing) {
@@ -36,7 +35,7 @@ export class ShanxiSoundscape {
     const audio = existing || new Audio(this.bgmUrl);
     if (!existing) audio.src = this.bgmUrl;
     audio.loop = true;
-    audio.preload = 'auto';
+    audio.preload = 'none';
     audio.muted = false;
     audio.volume = this.targetVolume;
     audio.setAttribute('playsinline', '');
@@ -71,6 +70,15 @@ export class ShanxiSoundscape {
     if (this.promptEl) {
       this.promptEl.classList.remove('is-visible');
     }
+  }
+
+  // 封面首屏揭幕后再启动音频缓冲与试播，避免 3MB MP3 抢占首屏封面图带宽
+  startBackgroundMusic() {
+    if (this.disabled || !this.bgm) return;
+    if (this.bgm.preload !== 'auto') {
+      this.bgm.preload = 'auto';
+    }
+    this._tryStartImmediate();
   }
 
   _tryStartImmediate() {

@@ -3279,3 +3279,249 @@ body.screenshot-mode .scroll-rail {
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   手机竖屏横置引导层 & 手机横屏矮视口精致自适应排版
+   ========================================================================== */
+.rotate-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(169, 52, 34, 0.2), transparent 62%),
+    rgba(16, 12, 10, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* 仅触控窄竖屏设备展示；横屏或用户点击跳过后立刻隐藏 */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 900px) {
+  .rotate-overlay:not(.is-dismissed):not(.is-landscape-ok) {
+    display: grid;
+  }
+}
+
+body.screenshot-mode .rotate-overlay {
+  display: none !important;
+}
+
+.rotate-card {
+  width: min(336px, 90vw);
+  padding: 34px 26px 28px;
+  border-radius: 22px;
+  text-align: center;
+  background: linear-gradient(160deg, rgba(36, 28, 22, 0.96), rgba(20, 16, 13, 0.98));
+  border: 1px solid rgba(223, 159, 83, 0.32);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.rotate-seal {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #c23f2a, #8b2214);
+  border: 1px solid rgba(246, 224, 194, 0.44);
+  color: #faf3e7;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(169, 52, 34, 0.4);
+}
+
+.rotate-phone-stage {
+  width: 88px;
+  height: 88px;
+  display: grid;
+  place-items: center;
+}
+
+.rotate-phone-svg {
+  width: 80px;
+  height: 80px;
+  animation: rotatePhoneHint 2.6s var(--ease-cinematic) infinite;
+}
+
+@keyframes rotatePhoneHint {
+  0%, 16% {
+    transform: rotate(0deg);
+  }
+  48%, 74% {
+    transform: rotate(-90deg);
+  }
+  92%, 100% {
+    transform: rotate(0deg);
+  }
+}
+
+.rotate-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #faf3e7;
+}
+
+.rotate-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: rgba(246, 239, 226, 0.78);
+}
+
+.rotate-dismiss-btn {
+  margin-top: 6px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(246, 239, 226, 0.08);
+  border: 1px solid rgba(246, 239, 226, 0.22);
+  color: rgba(246, 239, 226, 0.86);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+/* 手机横屏矮视口（如 844x390 / 667x375）专属紧凑排版，确保文字与按钮全幅完整呈现 */
+@media (max-height: 520px) and (orientation: landscape) {
+  .corner-header {
+    top: 10px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .brand-wordmark {
+    padding: 4px 12px 4px 6px;
+    gap: 8px;
+  }
+
+  .brand-seal {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .brand-text {
+    font-size: 13px;
+  }
+
+  .header-time-tag {
+    display: none;
+  }
+
+  .corner-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .scroll-rail {
+    right: 12px;
+  }
+
+  .rail-nodes {
+    gap: 7px;
+  }
+
+  .rail-node-btn,
+  .rail-node-dot {
+    width: 22px;
+    height: 22px;
+  }
+
+  .cover-sandwich-title {
+    top: 14%;
+  }
+
+  .cover-kicker-seal {
+    margin-bottom: 6px;
+    padding: 3px 12px;
+    font-size: 11px;
+  }
+
+  .cover-mega-title {
+    font-size: clamp(38px, 6.5vw, 68px);
+  }
+
+  .cover-sub-line {
+    margin-top: 8px;
+    padding: 4px 14px;
+    font-size: 12px;
+  }
+
+  .scene-copy {
+    max-width: min(390px, 48vw);
+  }
+
+  .scene-copy.zone-cover {
+    bottom: 16px;
+    width: min(560px, 86vw);
+  }
+
+  .scene-copy.zone-left-upper {
+    left: 24px;
+    top: 54px;
+  }
+
+  .scene-copy.zone-right-upper {
+    right: 48px;
+    top: 54px;
+  }
+
+  .scene-copy.zone-center-upper {
+    top: 50px;
+    width: min(500px, 76vw);
+  }
+
+  .copy-region-row {
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+
+  .copy-headline {
+    margin-bottom: 8px;
+    font-size: clamp(20px, 2.8vw, 30px);
+  }
+
+  .copy-body {
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .copy-actions {
+    gap: 8px;
+  }
+
+  .stage-cta {
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+
+  .outro-content {
+    padding: 16px 24px;
+    gap: 8px;
+  }
+
+  .outro-title {
+    font-size: clamp(26px, 4.5vw, 40px);
+  }
+
+  .outro-summary {
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .audio-unlock-hint {
+    bottom: 10px;
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+}

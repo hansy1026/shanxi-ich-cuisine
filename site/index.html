@@ -7,10 +7,40 @@
   <meta name="description" content="2026年12月1日“中餐”正式列入联合国教科文组织人类非物质文化遗产代表作名录，探索山西入选的七项国家级非遗饮食技艺。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <!-- 非阻塞异步加载展示型中文字体：0ms 阻塞首屏渲染，正文采用原生黑体瞬时出字 -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=ZCOOL+XiaoWei&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+  </noscript>
+  <!-- 抢先预加载封面首屏核心底图 -->
+  <link rel="preload" as="image" href="assets/layers-2k/s0-scene-2048.webp" fetchpriority="high" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
+  <!-- 手机竖屏横置引导层（仅触控竖屏时优雅浮现，转横屏自动消散，亦支持跳过） -->
+  <div id="rotate-overlay" class="rotate-overlay" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
+    <div class="rotate-card">
+      <div class="rotate-seal" aria-hidden="true">晋</div>
+      <div class="rotate-phone-stage" aria-hidden="true">
+        <svg class="rotate-phone-svg" viewBox="0 0 88 88" fill="none">
+          <rect x="26" y="12" width="36" height="64" rx="7" stroke="#e4b36c" stroke-width="2.4" fill="rgba(246,239,226,0.06)" />
+          <line x1="39" y1="18" x2="49" y2="18" stroke="#e4b36c" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+          <circle cx="44" cy="69" r="2.2" fill="#e4b36c" opacity="0.8" />
+          <path d="M16 48 A30 30 0 0 1 38 16" stroke="#c8442f" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4" />
+          <path d="M34 13 L40 16 L36 22" stroke="#c8442f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <h2 id="rotate-title" class="rotate-title">横屏展卷 · 赏味更佳</h2>
+      <p class="rotate-desc">请将手机横置观看，全幅沉浸体验 2.5D 东方长卷视差与七项三晋非遗手艺</p>
+      <button type="button" id="rotate-dismiss-btn" class="rotate-dismiss-btn">暂时竖屏浏览</button>
+    </div>
+  </div>
+
   <!-- 首屏典藏入场幕布（加载完成后平滑揭幕并触发封面入场电影编排；?screenshot=1 瞬间跳过） -->
   <div id="stage-loader" class="stage-loader" aria-live="polite">
     <div class="loader-inner">
@@ -397,9 +427,9 @@
     </div>
   </dialog>
 
-  <!-- 全局背景纯音乐（由 audio.js?v=6 单一管线精准拉起，无 autoplay 竞态） -->
-  <audio id="site-bgm" src="assets/audio/bgm.mp3" loop preload="auto" playsinline></audio>
+  <!-- 全局背景纯音乐（preload=none 不抢首屏带宽，封面揭幕后由 audio.js?v=9 接管流式启乐） -->
+  <audio id="site-bgm" src="assets/audio/bgm.mp3" loop preload="none" playsinline></audio>
 
-  <script type="module" src="app.js?v=8"></script>
+  <script type="module" src="app.js?v=9"></script>
 </body>
 </html>

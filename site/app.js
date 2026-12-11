@@ -1,6 +1,6 @@
-import { OFFICIAL_RESOURCES, SCENES, SHANXI_CITIES } from './data.js?v=8';
-import { ShanxiSoundscape } from './audio.js?v=8';
-import { createCraftController } from './craft-games.js?v=8';
+import { OFFICIAL_RESOURCES, SCENES, SHANXI_CITIES } from './data.js?v=9';
+import { ShanxiSoundscape } from './audio.js?v=9';
+import { createCraftController } from './craft-games.js?v=9';
 
 const params = new URLSearchParams(window.location.search);
 const IS_SCREENSHOT = params.get('screenshot') === '1';
@@ -65,6 +65,33 @@ const dom = {
 const sound = new ShanxiSoundscape({ disabled: IS_SCREENSHOT });
 let craftController = null;
 let lastRenderKey = '';
+let atlasBuilt = false;
+const loadedScenes = new Set();
+
+function bindImgSource(img, url, eager) {
+  if (eager) {
+    img.src = url;
+  } else {
+    img.dataset.src = url;
+  }
+}
+
+function ensureSceneLoaded(sceneIdx) {
+  if (sceneIdx < 0 || sceneIdx >= sceneRefs.length || loadedScenes.has(sceneIdx)) return;
+  const ref = sceneRefs[sceneIdx];
+  if (!ref || ref.isOutro || !ref.group) return;
+  loadedScenes.add(sceneIdx);
+  ref.group.querySelectorAll('img[data-src]').forEach((img) => {
+    img.src = img.dataset.src;
+    img.removeAttribute('data-src');
+  });
+}
+
+function ensureAtlasBuilt() {
+  if (atlasBuilt) return;
+  atlasBuilt = true;
+  buildAtlasContent();
+}
 
 const sceneRefs = [];
 let outroSealNodes = [];
@@ -156,12 +183,15 @@ function buildStage() {
     // 唯独对开门/穿门洞/闭窗采用前幕在上、后幕在下自然显现
     group.style.zIndex = String(20 + idx * 6);
 
-    // z-scene 底图（禁止 decoding="async" 防切幕白闪）
+    const eagerLoad = idx === 0 || IS_SCREENSHOT || FORCED_P !== null;
+    if (eagerLoad) loadedScenes.add(idx);
+
+    // z-scene 底图（首屏仅优先加载封面 s0，其余幕通过 data-src 揭幕后逐幕静默预载，首屏零并发卡顿）
     const imgScene = document.createElement('img');
     imgScene.className = 'layer-img layer-scene';
-    imgScene.src = scene.layers.scene;
+    bindImgSource(imgScene, scene.layers.scene, eagerLoad);
     imgScene.alt = `${scene.officialName || scene.title} 远景场景`;
-    imgScene.fetchPriority = idx <= 1 ? 'high' : 'auto';
+    if (idx === 0) imgScene.fetchPriority = 'high';
     group.appendChild(imgScene);
 
     // 封面 Z 轴夹心大标题（拆分逐字实现 Vertical Cut + Blur Reveal 电影入场）
@@ -189,7 +219,7 @@ function buildStage() {
     // z-mid 中景主体层
     const imgMid = document.createElement('img');
     imgMid.className = 'layer-img layer-mid';
-    imgMid.src = scene.layers.mid;
+    bindImgSource(imgMid, scene.layers.mid, eagerLoad);
     imgMid.alt = '';
     imgMid.setAttribute('aria-hidden', 'true');
     group.appendChild(imgMid);
@@ -201,21 +231,21 @@ function buildStage() {
     if (scene.layers.nearLeft && scene.layers.nearRight) {
       imgNearLeft = document.createElement('img');
       imgNearLeft.className = 'layer-img layer-near layer-near-left';
-      imgNearLeft.src = scene.layers.nearLeft;
+      bindImgSource(imgNearLeft, scene.layers.nearLeft, eagerLoad);
       imgNearLeft.alt = '';
       imgNearLeft.setAttribute('aria-hidden', 'true');
       group.appendChild(imgNearLeft);
 
       imgNearRight = document.createElement('img');
       imgNearRight.className = 'layer-img layer-near layer-near-right';
-      imgNearRight.src = scene.layers.nearRight;
+      bindImgSource(imgNearRight, scene.layers.nearRight, eagerLoad);
       imgNearRight.alt = '';
       imgNearRight.setAttribute('aria-hidden', 'true');
       group.appendChild(imgNearRight);
     } else if (scene.layers.near) {
       imgNear = document.createElement('img');
       imgNear.className = 'layer-img layer-near';
-      imgNear.src = scene.layers.near;
+      bindImgSource(imgNear, scene.layers.near, eagerLoad);
       imgNear.alt = '';
       imgNear.setAttribute('aria-hidden', 'true');
       group.appendChild(imgNear);
@@ -462,6 +492,8 @@ function renderAt(p) {
 
     group.dataset.vis = '1';
     group.classList.add('is-active');
+    ensureSceneLoaded(i);
+    if (i + 1 < sceneRefs.length) ensureSceneLoaded(i + 1);
 
     const inT = prevWin ? normRange(p, win.enterStart, win.restStart) : 1;
     const stayT = normRange(p, win.restStart, win.restEnd);
@@ -709,15 +741,18 @@ function unlockStamp(sceneId) {
   state.stamps.add(sceneId);
   dom.headerStampCount.textContent = `${state.stamps.size}/7`;
   updateRailState();
-  renderAtlasItems();
-  renderCollectibleCards();
-  renderStampsTray();
-  drawSharePoster();
+  if (atlasBuilt) {
+    renderAtlasItems();
+    renderCollectibleCards();
+    renderStampsTray();
+    drawSharePoster();
+  }
   refreshDossierStampButton();
   return isNew;
 }
 
 function unlockAllStamps() {
+  ensureAtlasBuilt();
   SCENES.filter((s) => s.stamp).forEach((s) => state.stamps.add(s.id));
   dom.headerStampCount.textContent = `${state.stamps.size}/7`;
   sound.playSfx('stamp');
@@ -1276,6 +1311,7 @@ function drawSharePoster() {
 // 8. 弹窗管理、磁吸按钮微交互、事件与主循环
 // ============================================================================
 function openAtlas(tabName = 'map-list') {
+  ensureAtlasBuilt();
   switchAtlasTab(tabName);
   renderAtlasItems();
   renderCollectibleCards();
@@ -1302,11 +1338,42 @@ function switchAtlasTab(tabName) {
 function jumpToScene(sceneIdx) {
   const scene = SCENES[sceneIdx];
   if (!scene) return;
+  ensureSceneLoaded(sceneIdx);
+  if (sceneIdx + 1 < sceneRefs.length) ensureSceneLoaded(sceneIdx + 1);
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   window.scrollTo({
     top: scene.targetP * maxScroll,
     behavior: REDUCED_MOTION ? 'auto' : 'smooth',
   });
+}
+
+// 手机竖屏横置提示控制（横屏时自动收起，也允许用户轻点跳过）
+function bindRotateHint() {
+  const overlay = document.getElementById('rotate-overlay');
+  const dismissBtn = document.getElementById('rotate-dismiss-btn');
+  if (!overlay) return;
+  if (IS_SCREENSHOT || sessionStorage.getItem('sx_rotate_dismissed') === '1') {
+    overlay.classList.add('is-dismissed');
+    return;
+  }
+  if (dismissBtn) {
+    dismissBtn.addEventListener('click', () => {
+      overlay.classList.add('is-dismissed');
+      try {
+        sessionStorage.setItem('sx_rotate_dismissed', '1');
+      } catch {}
+    });
+  }
+  const onOrient = () => {
+    if (window.innerWidth > window.innerHeight) {
+      overlay.classList.add('is-landscape-ok');
+    } else {
+      overlay.classList.remove('is-landscape-ok');
+    }
+  };
+  onOrient();
+  window.addEventListener('orientationchange', onOrient, { passive: true });
+  window.addEventListener('resize', onOrient, { passive: true });
 }
 
 // 21st.dev Magnetize Button 灵感：桌面端轻量磁吸手感
@@ -1421,6 +1488,7 @@ function bindEvents() {
 
   bindDossierHoldStamp();
   bindMagneticButtons();
+  bindRotateHint();
 }
 
 function tick() {
@@ -1464,9 +1532,40 @@ async function waitAllStageImages() {
   );
 }
 
+// 封面揭幕后按 s1 -> s7 逐幕静默预加载，彻底避免首屏一次性并发拉 26 张图卡顿主线程
+function preloadRemainingScenesSequentially() {
+  let nextIdx = 1;
+  const scheduleNext = () => {
+    if (nextIdx >= sceneRefs.length) {
+      if (!atlasBuilt) {
+        const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 500));
+        idle(() => ensureAtlasBuilt());
+      }
+      return;
+    }
+    const idx = nextIdx++;
+    ensureSceneLoaded(idx);
+    const ref = sceneRefs[idx];
+    const imgs = ref?.group ? Array.from(ref.group.querySelectorAll('img')) : [];
+    const waitOne = Promise.all(
+      imgs.map(
+        (img) =>
+          new Promise((resolve) => {
+            if (img.complete && img.naturalWidth > 0) return resolve();
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true });
+          })
+      )
+    );
+    Promise.race([waitOne, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+      setTimeout(scheduleNext, 160);
+    });
+  };
+  setTimeout(scheduleNext, 350);
+}
+
 async function init() {
   buildStage();
-  buildAtlasContent();
   craftController = createCraftController({
     sound,
     isStamped: (id) => state.stamps.has(id),
@@ -1483,8 +1582,10 @@ async function init() {
 
   renderAt(state.currentP);
 
-  // 立即渲染首帧；在 screenshot 模式下等待所有图层解码后落位并设置 #screenshot-ready
+  // screenshot 模式等待全部图层解码后落位并设置 #screenshot-ready
   if (IS_SCREENSHOT) {
+    ensureAtlasBuilt();
+    for (let i = 0; i < sceneRefs.length; i++) ensureSceneLoaded(i);
     await waitAllStageImages();
     state.introT = 1;
     renderAt(state.currentP);
@@ -1496,28 +1597,29 @@ async function init() {
     return;
   }
 
-  // 正常浏览：优先等待封面与第 1 幕就绪（最长 2.2s 超时兜底），平滑揭幕并启动电影开场入场序列
-  const priorityImgs = Array.from(dom.layersRoot.querySelectorAll('.scene-group')).slice(0, 2).flatMap((g) => Array.from(g.querySelectorAll('img')));
+  // 正常浏览：仅等待封面 s0 核心 4 图就绪（最长 1.4s 兜底），秒级揭幕并播电影入场序列
+  const coverImgs = Array.from(dom.layersRoot.querySelector('.scene-group')?.querySelectorAll('img') || []);
   await Promise.race([
     Promise.all(
-      priorityImgs.map(
+      coverImgs.map(
         (img) =>
           new Promise((resolve) => {
-            if (img.complete) return resolve();
+            if (img.complete && img.naturalWidth > 0) return resolve();
             img.addEventListener('load', resolve, { once: true });
             img.addEventListener('error', resolve, { once: true });
           })
       )
     ),
-    new Promise((resolve) => setTimeout(resolve, 2200)),
+    new Promise((resolve) => setTimeout(resolve, 1400)),
   ]);
 
   if (dom.loader) dom.loader.classList.add('is-hidden');
   startCoverIntro();
   tick();
 
-  // 揭幕后在后台静默提前把剩余所有 4K WebP 解码入显存，防止快速狂滚到后半段时出现首次解码屏闪
-  waitAllStageImages();
+  // 揭幕后再启动背景乐流式加载与 s1..s7 逐幕静默预加载，首屏丝滑零阻塞
+  setTimeout(() => sound.startBackgroundMusic(), 150);
+  preloadRemainingScenesSequentially();
 }
 
 init();
